@@ -1,0 +1,36 @@
+{
+  "name": "intune-mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol server for Microsoft Intune with certificate authentication",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "intune-mcp-server": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "intune",
+    "microsoft",
+    "mdm",
+    "device-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "@azure/identity": "^4.0.0",
+    "@azure/msal-node": "^2.6.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  }
+}
