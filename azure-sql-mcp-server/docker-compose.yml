@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  azure-sql-mcp-server:
+    build: .
+    container_name: azure-sql-mcp-server
+    restart: unless-stopped
+
+    # Environment variables
+    environment:
+      # Azure Authentication
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${AZURE_CLIENT_ID}
+      AZURE_CLIENT_CERTIFICATE_PATH: /app/certificates/certificate.pem
+      AZURE_SUBSCRIPTION_ID: ${AZURE_SUBSCRIPTION_ID}
+
+      # Or use Managed Identity (uncomment if on Azure VM)
+      # USE_MANAGED_IDENTITY: "true"
+
+      # Environment
+      AZURE_ENVIRONMENT: ${AZURE_ENVIRONMENT:-AzureCloud}
+
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FILE_PATH: /app/logs/azure-sql-mcp.log
+
+      # Performance
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+      MAX_RETRIES: ${MAX_RETRIES:-3}
+
+    # Volumes
+    volumes:
+      # Mount certificate directory
+      - ./certificates:/app/certificates:ro
+
+      # Mount logs directory
+      - ./logs:/app/logs
+
+      # Optional: Mount custom config
+      # - ./config:/app/config:ro
+
+    # Health check (optional, implement health endpoint in server)
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 40s
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Network mode (host for MCP server communication)
+    network_mode: host
+
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+
+    # User (run as non-root)
+    # user: "1000:1000"

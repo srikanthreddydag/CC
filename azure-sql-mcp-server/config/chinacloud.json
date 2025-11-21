@@ -1,0 +1,23 @@
+{
+  "azure": {
+    "environment": "AzureChinaCloud",
+    "endpoints": {
+      "resourceManager": "https://management.chinacloudapi.cn",
+      "activeDirectory": "https://login.chinacloudapi.cn",
+      "activeDirectoryResourceId": "https://management.core.chinacloudapi.cn/",
+      "sqlManagement": "https://management.core.chinacloudapi.cn:8443/",
+      "gallery": "https://gallery.chinacloudapi.cn/"
+    },
+    "regions": [
+      "chinaeast",
+      "chinaeast2",
+      "chinanorth",
+      "chinanorth2",
+      "chinaeast3",
+      "chinanorth3"
+    ]
+  },
+  "logging": {
+    "level": "info"
+  }
+}

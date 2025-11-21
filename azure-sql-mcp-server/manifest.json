@@ -1,0 +1,400 @@
+{
+  "name": "azure-sql-mcp-server",
+  "version": "1.0.0",
+  "description": "Production-ready MCP server for SQL Server DBA and Azure infrastructure management with Always On Availability Groups support",
+  "author": "Azure SQL MCP Team",
+  "license": "MIT",
+  "homepage": "https://github.com/your-org/azure-sql-mcp-server",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/azure-sql-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/azure-sql-mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "azure",
+    "sql-server",
+    "always-on",
+    "availability-groups",
+    "dba",
+    "infrastructure",
+    "monitoring",
+    "backup",
+    "windows-server",
+    "failover-clustering",
+    "azure-automation",
+    "claude",
+    "model-context-protocol"
+  ],
+  "categories": [
+    "infrastructure",
+    "monitoring",
+    "database",
+    "cloud"
+  ],
+  "mcpVersion": "1.0",
+  "capabilities": {
+    "tools": {
+      "count": 40,
+      "categories": [
+        "SQL Server Always On AG",
+        "SQL Server Health & Backup",
+        "Windows Server & Clustering",
+        "Azure Backup & Recovery",
+        "Azure Automation",
+        "Azure Load Balancer",
+        "Azure Monitor & Alerting",
+        "Virtual Machines",
+        "Networking",
+        "Cost Management"
+      ]
+    },
+    "authentication": [
+      "ServicePrincipalCertificate",
+      "ManagedIdentity",
+      "DeviceCodeFlow"
+    ],
+    "clouds": [
+      "AzureCloud",
+      "AzureChinaCloud",
+      "AzureUSGovernment"
+    ]
+  },
+  "requirements": {
+    "node": ">=18.0.0",
+    "azure": {
+      "subscription": true,
+      "permissions": [
+        "Reader",
+        "SQL DB Contributor",
+        "Virtual Machine Contributor",
+        "Backup Contributor",
+        "Automation Contributor"
+      ]
+    }
+  },
+  "configuration": {
+    "required": [
+      {
+        "name": "AZURE_SUBSCRIPTION_ID",
+        "description": "Azure Subscription ID",
+        "type": "string"
+      }
+    ],
+    "authenticationMethods": [
+      {
+        "name": "Certificate",
+        "required": [
+          "AZURE_TENANT_ID",
+          "AZURE_CLIENT_ID",
+          "AZURE_CLIENT_CERTIFICATE_PATH"
+        ]
+      },
+      {
+        "name": "ManagedIdentity",
+        "required": [
+          "USE_MANAGED_IDENTITY"
+        ]
+      },
+      {
+        "name": "DeviceCode",
+        "required": [
+          "AZURE_TENANT_ID",
+          "AZURE_CLIENT_ID",
+          "USE_DEVICE_CODE_AUTH"
+        ]
+      }
+    ],
+    "optional": [
+      {
+        "name": "AZURE_ENVIRONMENT",
+        "description": "Azure cloud environment",
+        "default": "AzureCloud",
+        "options": ["AzureCloud", "AzureChinaCloud", "AzureUSGovernment"]
+      },
+      {
+        "name": "LOG_LEVEL",
+        "description": "Logging level",
+        "default": "info",
+        "options": ["error", "warn", "info", "debug"]
+      },
+      {
+        "name": "LOG_FILE_PATH",
+        "description": "Path to log file",
+        "type": "string"
+      },
+      {
+        "name": "CACHE_TTL_SECONDS",
+        "description": "Cache time-to-live in seconds",
+        "type": "number",
+        "default": 300
+      },
+      {
+        "name": "MAX_RETRIES",
+        "description": "Maximum retry attempts for failed operations",
+        "type": "number",
+        "default": 3
+      },
+      {
+        "name": "LOG_ANALYTICS_WORKSPACE_ID",
+        "description": "Log Analytics Workspace ID for KQL queries",
+        "type": "string"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "check_always_on_health",
+      "category": "Always On AG",
+      "description": "Check health of all Always On Availability Groups",
+      "priority": 1
+    },
+    {
+      "name": "check_ag_synchronization",
+      "category": "Always On AG",
+      "description": "Detailed synchronization status for AG replicas",
+      "priority": 1
+    },
+    {
+      "name": "check_ag_failover_readiness",
+      "category": "Always On AG",
+      "description": "Verify if AG is ready for manual failover",
+      "priority": 1
+    },
+    {
+      "name": "get_ag_connection_info",
+      "category": "Always On AG",
+      "description": "Get AG listener and connection details",
+      "priority": 1
+    },
+    {
+      "name": "analyze_ag_lag",
+      "category": "Always On AG",
+      "description": "Analyze replication lag and identify bottlenecks",
+      "priority": 1
+    },
+    {
+      "name": "list_ag_databases",
+      "category": "Always On AG",
+      "description": "List all databases in an Availability Group",
+      "priority": 1
+    },
+    {
+      "name": "check_sql_backup_status",
+      "category": "SQL Server",
+      "description": "Comprehensive backup verification",
+      "priority": 2
+    },
+    {
+      "name": "verify_sql_health",
+      "category": "SQL Server",
+      "description": "Comprehensive SQL Server health check",
+      "priority": 2
+    },
+    {
+      "name": "analyze_sql_performance",
+      "category": "SQL Server",
+      "description": "SQL Server performance analysis",
+      "priority": 2
+    },
+    {
+      "name": "check_sql_jobs",
+      "category": "SQL Server",
+      "description": "Monitor SQL Server Agent jobs",
+      "priority": 2
+    },
+    {
+      "name": "get_sql_error_logs",
+      "category": "SQL Server",
+      "description": "Parse and analyze SQL Server error logs",
+      "priority": 2
+    },
+    {
+      "name": "check_failover_cluster",
+      "category": "Windows Server",
+      "description": "Monitor Windows Failover Cluster health",
+      "priority": 3
+    },
+    {
+      "name": "get_cluster_logs",
+      "category": "Windows Server",
+      "description": "Retrieve and analyze Windows Cluster logs",
+      "priority": 3
+    },
+    {
+      "name": "check_windows_updates",
+      "category": "Windows Server",
+      "description": "Check Windows Update status",
+      "priority": 3
+    },
+    {
+      "name": "analyze_windows_event_logs",
+      "category": "Windows Server",
+      "description": "Parse Windows Event Logs",
+      "priority": 3
+    },
+    {
+      "name": "check_windows_services",
+      "category": "Windows Server",
+      "description": "Monitor critical Windows services",
+      "priority": 3
+    },
+    {
+      "name": "check_backup_vaults",
+      "category": "Azure Backup",
+      "description": "List and monitor Recovery Services Vaults",
+      "priority": 4
+    },
+    {
+      "name": "verify_backup_compliance",
+      "category": "Azure Backup",
+      "description": "Check backup compliance for all resources",
+      "priority": 4
+    },
+    {
+      "name": "check_backup_jobs",
+      "category": "Azure Backup",
+      "description": "Monitor backup job status",
+      "priority": 4
+    },
+    {
+      "name": "get_restore_points",
+      "category": "Azure Backup",
+      "description": "List available restore points",
+      "priority": 4
+    },
+    {
+      "name": "list_automation_runbooks",
+      "category": "Azure Automation",
+      "description": "List runbooks in Automation Account",
+      "priority": 5
+    },
+    {
+      "name": "check_runbook_jobs",
+      "category": "Azure Automation",
+      "description": "Monitor runbook execution jobs",
+      "priority": 5
+    },
+    {
+      "name": "get_runbook_output",
+      "category": "Azure Automation",
+      "description": "Get output from runbook job",
+      "priority": 5
+    },
+    {
+      "name": "trigger_runbook",
+      "category": "Azure Automation",
+      "description": "Start a runbook execution",
+      "priority": 5
+    },
+    {
+      "name": "check_load_balancer_health",
+      "category": "Azure Networking",
+      "description": "Monitor Azure Load Balancer health",
+      "priority": 6
+    },
+    {
+      "name": "get_load_balancer_metrics",
+      "category": "Azure Networking",
+      "description": "Get load balancer performance metrics",
+      "priority": 6
+    },
+    {
+      "name": "list_active_alerts",
+      "category": "Azure Monitor",
+      "description": "List all active Azure Monitor alerts",
+      "priority": 7
+    },
+    {
+      "name": "query_log_analytics",
+      "category": "Azure Monitor",
+      "description": "Run KQL query against Log Analytics",
+      "priority": 7
+    },
+    {
+      "name": "get_resource_metrics",
+      "category": "Azure Monitor",
+      "description": "Get Azure Monitor metrics for resources",
+      "priority": 7
+    },
+    {
+      "name": "check_service_health",
+      "category": "Azure Monitor",
+      "description": "Check Azure service health issues",
+      "priority": 7
+    },
+    {
+      "name": "list_vms",
+      "category": "Virtual Machines",
+      "description": "List virtual machines with filters",
+      "priority": 8
+    },
+    {
+      "name": "get_vm_details",
+      "category": "Virtual Machines",
+      "description": "Get comprehensive VM information",
+      "priority": 8
+    },
+    {
+      "name": "manage_vm_power",
+      "category": "Virtual Machines",
+      "description": "Start, stop, restart, or deallocate VMs",
+      "priority": 8
+    },
+    {
+      "name": "run_vm_command",
+      "category": "Virtual Machines",
+      "description": "Execute PowerShell commands on Azure VM",
+      "priority": 8
+    },
+    {
+      "name": "get_vm_diagnostics",
+      "category": "Virtual Machines",
+      "description": "Get VM boot diagnostics",
+      "priority": 8
+    },
+    {
+      "name": "test_network_connectivity",
+      "category": "Networking",
+      "description": "Test network connectivity between resources",
+      "priority": 9
+    },
+    {
+      "name": "check_nsg_rules",
+      "category": "Networking",
+      "description": "Check Network Security Group rules",
+      "priority": 9
+    },
+    {
+      "name": "list_private_endpoints",
+      "category": "Networking",
+      "description": "List Private Endpoints",
+      "priority": 9
+    },
+    {
+      "name": "get_resource_costs",
+      "category": "Cost Management",
+      "description": "Get Azure costs for resources",
+      "priority": 10
+    },
+    {
+      "name": "list_resource_groups",
+      "category": "Cost Management",
+      "description": "List resource groups with costs",
+      "priority": 10
+    }
+  ],
+  "documentation": {
+    "readme": "docs/README.md",
+    "setup": "docs/SETUP.md",
+    "tools": "docs/SQL-SERVER-TOOLS.md",
+    "troubleshooting": "docs/TROUBLESHOOTING.md",
+    "examples": "docs/EXAMPLES.md"
+  },
+  "support": {
+    "issues": "https://github.com/your-org/azure-sql-mcp-server/issues",
+    "documentation": "https://github.com/your-org/azure-sql-mcp-server/tree/main/docs"
+  }
+}

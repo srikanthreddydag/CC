@@ -1,0 +1,62 @@
+{
+  "name": "azure-sql-mcp-server",
+  "version": "1.0.0",
+  "description": "Production-ready Azure MCP server for SQL Server DBA and Azure infrastructure management with Always On AG support",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "azure-sql-mcp-server": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "azure",
+    "sql-server",
+    "always-on",
+    "dba",
+    "infrastructure",
+    "monitoring",
+    "backup"
+  ],
+  "author": "Azure SQL MCP Team",
+  "license": "MIT",
+  "dependencies": {
+    "@azure/arm-automation": "^5.0.0",
+    "@azure/arm-compute": "^21.0.0",
+    "@azure/arm-costmanagement": "^1.0.0",
+    "@azure/arm-monitor": "^8.0.0",
+    "@azure/arm-network": "^33.0.0",
+    "@azure/arm-recoveryservicesbackup": "^13.0.0",
+    "@azure/arm-resources": "^5.0.0",
+    "@azure/arm-sql": "^10.0.0",
+    "@azure/arm-storage": "^18.0.0",
+    "@azure/identity": "^4.0.0",
+    "@azure/monitor-query": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^0.6.0",
+    "dotenv": "^16.4.0",
+    "winston": "^3.11.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

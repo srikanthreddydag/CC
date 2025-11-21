@@ -1,0 +1,56 @@
+{
+  "server": {
+    "name": "azure-sql-mcp-server",
+    "version": "1.0.0",
+    "description": "Azure SQL Server and Infrastructure Management"
+  },
+  "azure": {
+    "environment": "AzureCloud",
+    "subscriptionId": null,
+    "retryOptions": {
+      "maxRetries": 3,
+      "retryDelayMs": 1000,
+      "maxRetryDelayMs": 10000,
+      "timeoutMs": 30000
+    }
+  },
+  "logging": {
+    "level": "info",
+    "maxFiles": 7,
+    "maxSize": "10m",
+    "format": "json"
+  },
+  "cache": {
+    "enabled": true,
+    "ttlSeconds": 300,
+    "maxSize": 1000
+  },
+  "performance": {
+    "enableParallelQueries": true,
+    "maxParallelOperations": 5,
+    "enableRequestDeduplication": true
+  },
+  "defaults": {
+    "backup": {
+      "slaHours": 24,
+      "logBackupSlaHours": 1
+    },
+    "sql": {
+      "port": 1433,
+      "longRunningQuerySeconds": 30,
+      "deadlockCheckMinutes": 60
+    },
+    "monitoring": {
+      "defaultTimeRange": "1h",
+      "metricsAggregation": "Average"
+    }
+  },
+  "security": {
+    "sanitizeOutputs": true,
+    "maskSensitiveData": true,
+    "allowedOperations": [
+      "read",
+      "monitor"
+    ]
+  }
+}

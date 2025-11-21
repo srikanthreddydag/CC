@@ -1,0 +1,22 @@
+{
+  "logging": {
+    "level": "warn",
+    "maxFiles": 30,
+    "maxSize": "50m"
+  },
+  "cache": {
+    "ttlSeconds": 600,
+    "maxSize": 5000
+  },
+  "azure": {
+    "retryOptions": {
+      "maxRetries": 5,
+      "retryDelayMs": 2000,
+      "maxRetryDelayMs": 30000,
+      "timeoutMs": 60000
+    }
+  },
+  "performance": {
+    "maxParallelOperations": 10
+  }
+}
