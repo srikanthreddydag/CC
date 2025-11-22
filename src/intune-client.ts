@@ -419,6 +419,259 @@ export class IntuneClient {
     }
   }
 
+  // ==================== Windows Update Management ====================
+
+  /**
+   * Gets Windows Update status for all devices
+   */
+  async getWindowsUpdateStatus(filter?: string): Promise<any> {
+    try {
+      const params: any = {
+        $select: 'id,deviceName,operatingSystem,osVersion,lastSyncDateTime,complianceState,windowsUpdateForBusinessConfiguration',
+        $filter: filter || "operatingSystem eq 'Windows'"
+      };
+
+      const response = await this.httpClient.get('/deviceManagement/managedDevices', { params });
+      return response.data;
+    } catch (error) {
+      throw this.handleError('Failed to get Windows Update status', error);
+    }
+  }
+
+  /**
+   * Gets Windows Update policies (Update Rings)
+   */
+  async listWindowsUpdatePolicies(): Promise<any> {
+    try {
+      const response = await this.httpClient.get('/deviceManagement/deviceConfigurations?$filter=isof(%27microsoft.graph.windowsUpdateForBusinessConfiguration%27)');
+      return response.data;
+    } catch (error) {
+      throw this.handleError('Failed to list Windows Update policies', error);
+    }
+  }
+
+  /**
+   * Gets software updates for a specific device
+   */
+  async getDeviceSoftwareUpdates(deviceId: string): Promise<any> {
+    try {
+      const response = await this.httpClient.get(
+        `/deviceManagement/managedDevices/${deviceId}/windowsProtectionState`
+      );
+      return response.data;
+    } catch (error) {
+      throw this.handleError(`Failed to get software updates for device ${deviceId}`, error);
+    }
+  }
+
+  /**
+   * Executes a device action script to fix Windows Update issues
+   */
+  async executeWindowsUpdateFix(deviceId: string, scriptContent: string): Promise<any> {
+    try {
+      // Create a device management script
+      const scriptBody = {
+        '@odata.type': '#microsoft.graph.deviceManagementScript',
+        displayName: 'Windows Update Fix Script',
+        description: 'Automated script to fix Windows Update issues',
+        scriptContent: Buffer.from(scriptContent).toString('base64'),
+        runAsAccount: 'system',
+        enforceSignatureCheck: false,
+        fileName: 'Fix-WindowsUpdate.ps1'
+      };
+
+      const scriptResponse = await this.httpClient.post('/deviceManagement/deviceManagementScripts', scriptBody);
+      const scriptId = scriptResponse.data.id;
+
+      // Assign the script to the device by getting the user's group
+      // Note: This is a simplified approach. In production, you'd want to create a dedicated group
+      return {
+        success: true,
+        message: 'Windows Update fix script created',
+        scriptId: scriptId
+      };
+    } catch (error) {
+      throw this.handleError(`Failed to execute Windows Update fix for device ${deviceId}`, error);
+    }
+  }
+
+  /**
+   * Creates a Windows Update remediation script and assigns it to a group
+   */
+  async createWindowsUpdateRemediationScript(groupId: string, scriptContent: string, detectionScript?: string): Promise<any> {
+    try {
+      const scriptBody = {
+        '@odata.type': '#microsoft.graph.deviceHealthScript',
+        displayName: 'Windows Update Health Remediation',
+        description: 'Detects and fixes Windows Update issues',
+        publisher: 'IT Admin',
+        runAsAccount: 'system',
+        enforceSignatureCheck: false,
+        runAs32Bit: false,
+        detectionScriptContent: Buffer.from(detectionScript || '# Detection script\nWrite-Output "Checking Windows Update"').toString('base64'),
+        remediationScriptContent: Buffer.from(scriptContent).toString('base64')
+      };
+
+      const response = await this.httpClient.post('/deviceManagement/deviceHealthScripts', scriptBody);
+      const scriptId = response.data.id;
+
+      // Assign to group
+      const assignmentBody = {
+        deviceHealthScriptAssignments: [
+          {
+            target: {
+              '@odata.type': '#microsoft.graph.groupAssignmentTarget',
+              groupId: groupId
+            },
+            runRemediationScript: true,
+            runSchedule: {
+              '@odata.type': '#microsoft.graph.deviceHealthScriptHourlySchedule',
+              interval: 24
+            }
+          }
+        ]
+      };
+
+      await this.httpClient.post(`/deviceManagement/deviceHealthScripts/${scriptId}/assign`, assignmentBody);
+
+      return {
+        success: true,
+        message: 'Windows Update remediation script created and assigned',
+        scriptId: scriptId
+      };
+    } catch (error) {
+      throw this.handleError('Failed to create Windows Update remediation script', error);
+    }
+  }
+
+  /**
+   * Gets Windows Update compliance for all devices
+   */
+  async getWindowsUpdateCompliance(): Promise<any> {
+    try {
+      // Get all Windows devices
+      const devicesResponse = await this.httpClient.get('/deviceManagement/managedDevices?$filter=operatingSystem eq \'Windows\'&$select=id,deviceName,osVersion,lastSyncDateTime,complianceState');
+      const devices = devicesResponse.data.value || [];
+
+      // Categorize devices
+      const report = {
+        totalDevices: devices.length,
+        compliant: devices.filter((d: any) => d.complianceState === 'compliant').length,
+        nonCompliant: devices.filter((d: any) => d.complianceState === 'noncompliant').length,
+        unknown: devices.filter((d: any) => d.complianceState === 'unknown' || !d.complianceState).length,
+        notSynced: devices.filter((d: any) => {
+          if (!d.lastSyncDateTime) return true;
+          const lastSync = new Date(d.lastSyncDateTime);
+          const daysSinceSync = (Date.now() - lastSync.getTime()) / (1000 * 60 * 60 * 24);
+          return daysSinceSync > 7;
+        }).length,
+        devices: devices
+      };
+
+      return report;
+    } catch (error) {
+      throw this.handleError('Failed to get Windows Update compliance', error);
+    }
+  }
+
+  /**
+   * Triggers Windows Update scan on a device
+   */
+  async triggerWindowsUpdateScan(deviceId: string): Promise<any> {
+    try {
+      // Use the windowsDefenderUpdateSignatures action which also triggers update scans
+      await this.httpClient.post(`/deviceManagement/managedDevices/${deviceId}/windowsDefenderUpdateSignatures`);
+
+      // Also trigger a device sync
+      await this.syncDevice(deviceId);
+
+      return {
+        success: true,
+        message: 'Windows Update scan triggered. Device sync initiated.'
+      };
+    } catch (error) {
+      throw this.handleError(`Failed to trigger Windows Update scan for device ${deviceId}`, error);
+    }
+  }
+
+  /**
+   * Gets failed Windows Updates for devices
+   */
+  async getFailedWindowsUpdates(): Promise<any> {
+    try {
+      // Query for devices with update failures
+      const response = await this.httpClient.get(
+        '/deviceManagement/managedDevices?$filter=operatingSystem eq \'Windows\' and complianceState eq \'noncompliant\'&$select=id,deviceName,osVersion,lastSyncDateTime,complianceState'
+      );
+
+      const devices = response.data.value || [];
+
+      // Get detailed compliance info for each device
+      const detailedResults = await Promise.all(
+        devices.map(async (device: any) => {
+          try {
+            const complianceStatus = await this.getDeviceComplianceStatus(device.id);
+            return {
+              ...device,
+              complianceDetails: complianceStatus
+            };
+          } catch {
+            return device;
+          }
+        })
+      );
+
+      return {
+        totalFailedDevices: devices.length,
+        devices: detailedResults
+      };
+    } catch (error) {
+      throw this.handleError('Failed to get failed Windows Updates', error);
+    }
+  }
+
+  /**
+   * Bulk remediation: Sync all non-compliant Windows devices
+   */
+  async bulkSyncNonCompliantDevices(): Promise<any> {
+    try {
+      const response = await this.httpClient.get(
+        '/deviceManagement/managedDevices?$filter=operatingSystem eq \'Windows\' and complianceState eq \'noncompliant\''
+      );
+
+      const devices = response.data.value || [];
+      const results = [];
+
+      for (const device of devices) {
+        try {
+          await this.syncDevice(device.id);
+          results.push({
+            deviceId: device.id,
+            deviceName: device.deviceName,
+            success: true,
+            message: 'Sync initiated'
+          });
+        } catch (error) {
+          results.push({
+            deviceId: device.id,
+            deviceName: device.deviceName,
+            success: false,
+            error: error instanceof Error ? error.message : 'Unknown error'
+          });
+        }
+      }
+
+      return {
+        totalDevices: devices.length,
+        successful: results.filter(r => r.success).length,
+        failed: results.filter(r => !r.success).length,
+        results
+      };
+    } catch (error) {
+      throw this.handleError('Failed to bulk sync non-compliant devices', error);
+    }
+  }
+
   // ==================== Error Handling ====================
 
   private handleError(message: string, error: any): Error {

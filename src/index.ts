@@ -471,6 +471,103 @@ const tools: Tool[] = [
       properties: {},
     },
   },
+
+  // ==================== Windows Update Tools ====================
+  {
+    name: 'intune_get_windows_update_status',
+    description: 'Gets Windows Update status for all Windows devices',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        filter: {
+          type: 'string',
+          description: 'Optional OData filter to refine results',
+        },
+      },
+    },
+  },
+  {
+    name: 'intune_get_windows_update_compliance',
+    description: 'Gets comprehensive Windows Update compliance report with categorized device status',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'intune_list_windows_update_policies',
+    description: 'Lists all Windows Update for Business policies (Update Rings)',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'intune_get_device_software_updates',
+    description: 'Gets software update information for a specific device',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        deviceId: {
+          type: 'string',
+          description: 'The ID of the device',
+        },
+      },
+      required: ['deviceId'],
+    },
+  },
+  {
+    name: 'intune_get_failed_windows_updates',
+    description: 'Gets all devices with failed Windows Updates',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'intune_trigger_windows_update_scan',
+    description: 'Triggers a Windows Update scan on a specific device',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        deviceId: {
+          type: 'string',
+          description: 'The ID of the device to scan',
+        },
+      },
+      required: ['deviceId'],
+    },
+  },
+  {
+    name: 'intune_bulk_sync_noncompliant_devices',
+    description: 'Bulk sync all non-compliant Windows devices to check for updates',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'intune_create_windows_update_remediation',
+    description: 'Creates and deploys a PowerShell remediation script to fix Windows Update issues on devices in a group',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        groupId: {
+          type: 'string',
+          description: 'The ID of the group to deploy the remediation script to',
+        },
+        scriptContent: {
+          type: 'string',
+          description: 'PowerShell script content for remediation',
+        },
+        detectionScript: {
+          type: 'string',
+          description: 'Optional PowerShell script to detect the issue',
+        },
+      },
+      required: ['groupId', 'scriptContent'],
+    },
+  },
 ];
 
 // Register tool list handler
@@ -504,7 +601,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getDevice(args.deviceId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getDevice(args?.deviceId as string), null, 2),
             },
           ],
         };
@@ -514,7 +611,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.syncDevice(args.deviceId as string), null, 2),
+              text: JSON.stringify(await intuneClient.syncDevice(args?.deviceId as string), null, 2),
             },
           ],
         };
@@ -524,7 +621,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.rebootDevice(args.deviceId as string), null, 2),
+              text: JSON.stringify(await intuneClient.rebootDevice(args?.deviceId as string), null, 2),
             },
           ],
         };
@@ -534,7 +631,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.lockDevice(args.deviceId as string), null, 2),
+              text: JSON.stringify(await intuneClient.lockDevice(args?.deviceId as string), null, 2),
             },
           ],
         };
@@ -546,9 +643,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               type: 'text',
               text: JSON.stringify(
                 await intuneClient.wipeDevice(
-                  args.deviceId as string,
-                  args.keepEnrollmentData as boolean,
-                  args.keepUserData as boolean
+                  args?.deviceId as string,
+                  args?.keepEnrollmentData as boolean,
+                  args?.keepUserData as boolean
                 ),
                 null,
                 2
@@ -562,7 +659,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.retireDevice(args.deviceId as string), null, 2),
+              text: JSON.stringify(await intuneClient.retireDevice(args?.deviceId as string), null, 2),
             },
           ],
         };
@@ -572,7 +669,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.deleteDevice(args.deviceId as string), null, 2),
+              text: JSON.stringify(await intuneClient.deleteDevice(args?.deviceId as string), null, 2),
             },
           ],
         };
@@ -597,7 +694,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getApp(args.appId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getApp(args?.appId as string), null, 2),
             },
           ],
         };
@@ -607,7 +704,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getAppAssignments(args.appId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getAppAssignments(args?.appId as string), null, 2),
             },
           ],
         };
@@ -619,9 +716,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               type: 'text',
               text: JSON.stringify(
                 await intuneClient.assignApp(
-                  args.appId as string,
-                  args.groupId as string,
-                  args.intent as 'required' | 'available' | 'uninstall'
+                  args?.appId as string,
+                  args?.groupId as string,
+                  args?.intent as 'required' | 'available' | 'uninstall'
                 ),
                 null,
                 2
@@ -650,7 +747,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getDeviceConfiguration(args.configId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getDeviceConfiguration(args?.configId as string), null, 2),
             },
           ],
         };
@@ -674,7 +771,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getCompliancePolicy(args.policyId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getCompliancePolicy(args?.policyId as string), null, 2),
             },
           ],
         };
@@ -685,7 +782,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               type: 'text',
               text: JSON.stringify(
-                await intuneClient.getDeviceComplianceStatus(args.deviceId as string),
+                await intuneClient.getDeviceComplianceStatus(args?.deviceId as string),
                 null,
                 2
               ),
@@ -713,7 +810,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getUser(args.userId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getUser(args?.userId as string), null, 2),
             },
           ],
         };
@@ -723,7 +820,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getUserDevices(args.userId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getUserDevices(args?.userId as string), null, 2),
             },
           ],
         };
@@ -733,7 +830,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getUserManagedDevices(args.userId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getUserManagedDevices(args?.userId as string), null, 2),
             },
           ],
         };
@@ -758,7 +855,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getGroup(args.groupId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getGroup(args?.groupId as string), null, 2),
             },
           ],
         };
@@ -768,7 +865,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(await intuneClient.getGroupMembers(args.groupId as string), null, 2),
+              text: JSON.stringify(await intuneClient.getGroupMembers(args?.groupId as string), null, 2),
             },
           ],
         };
@@ -779,7 +876,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               type: 'text',
               text: JSON.stringify(
-                await intuneClient.addGroupMember(args.groupId as string, args.userId as string),
+                await intuneClient.addGroupMember(args?.groupId as string, args?.userId as string),
                 null,
                 2
               ),
@@ -793,7 +890,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               type: 'text',
               text: JSON.stringify(
-                await intuneClient.removeGroupMember(args.groupId as string, args.userId as string),
+                await intuneClient.removeGroupMember(args?.groupId as string, args?.userId as string),
                 null,
                 2
               ),
@@ -818,6 +915,107 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               type: 'text',
               text: JSON.stringify(await intuneClient.getEnrollmentReport(), null, 2),
+            },
+          ],
+        };
+
+      // ==================== Windows Update ====================
+      case 'intune_get_windows_update_status':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                await intuneClient.getWindowsUpdateStatus(args?.filter as string),
+                null,
+                2
+              ),
+            },
+          ],
+        };
+
+      case 'intune_get_windows_update_compliance':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(await intuneClient.getWindowsUpdateCompliance(), null, 2),
+            },
+          ],
+        };
+
+      case 'intune_list_windows_update_policies':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(await intuneClient.listWindowsUpdatePolicies(), null, 2),
+            },
+          ],
+        };
+
+      case 'intune_get_device_software_updates':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                await intuneClient.getDeviceSoftwareUpdates(args?.deviceId as string),
+                null,
+                2
+              ),
+            },
+          ],
+        };
+
+      case 'intune_get_failed_windows_updates':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(await intuneClient.getFailedWindowsUpdates(), null, 2),
+            },
+          ],
+        };
+
+      case 'intune_trigger_windows_update_scan':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                await intuneClient.triggerWindowsUpdateScan(args?.deviceId as string),
+                null,
+                2
+              ),
+            },
+          ],
+        };
+
+      case 'intune_bulk_sync_noncompliant_devices':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(await intuneClient.bulkSyncNonCompliantDevices(), null, 2),
+            },
+          ],
+        };
+
+      case 'intune_create_windows_update_remediation':
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                await intuneClient.createWindowsUpdateRemediationScript(
+                  args?.groupId as string,
+                  args?.scriptContent as string,
+                  args?.detectionScript as string | undefined
+                ),
+                null,
+                2
+              ),
             },
           ],
         };
